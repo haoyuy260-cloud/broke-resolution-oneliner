@@ -1,35 +1,16 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const ENTRY =
-  "I swore I'd cook more; by Jan 2, my smoke alarm was ordering takeout.";
-const MAX_LENGTH = 110;
-const OUTPUT_FILENAME = "entry.txt";
+const ENTRY = "I swore I'd cook more; by Jan 2, my smoke alarm was ordering takeout.";
 
-function validateEntry(entry: string): void {
-  if (entry.trim().length === 0) {
-    throw new Error("Entry must not be empty.");
-  }
-
-  if (entry.includes("\n") || entry.includes("\r")) {
-    throw new Error("Entry must be exactly one line.");
-  }
-
-  if (entry.length > MAX_LENGTH) {
-    throw new Error(
-      `Entry is ${entry.length} characters; the limit is ${MAX_LENGTH}.`,
-    );
-  }
+if (ENTRY.length > 110) {
+  throw new Error(`Entry is too long: ${ENTRY.length} characters`);
+}
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  throw new Error("Entry must be a single line");
 }
 
-function main(): void {
-  validateEntry(ENTRY);
-
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-  mkdirSync(outputDir, { recursive: true });
-
-  const outputPath = join(outputDir, OUTPUT_FILENAME);
-  writeFileSync(outputPath, `${ENTRY}\n`, { encoding: "utf8", mode: 0o644 });
-}
-
-main();
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const outputPath = join(outputDir, "entry.txt");
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(outputPath, ENTRY, { encoding: "utf8", mode: 0o644 });
